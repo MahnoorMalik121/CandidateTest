@@ -1,0 +1,35 @@
+﻿@page "/users/details/{id:int}"
+@using CandidateTest.Web.Data
+@using CandidateTest.Web.Models
+@inject AppDbContext Db
+
+<h2 class="mb-3">User Details</h2>
+
+@if (user == null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <div class="card shadow-sm p-4">
+
+        <p><b>First Name:</b> @user.FirstName</p>
+        <p><b>Last Name:</b> @user.LastName</p>
+        <p><b>Email:</b> @user.Email</p>
+        <p><b>Date of Birth:</b> @user.DateOfBirth?.ToString("yyyy-MM-dd")</p>
+        <p><b>Created At:</b> @user.CreatedAt.ToString("yyyy-MM-dd HH:mm")</p>
+
+        <a class="btn btn-secondary mt-3" href="/users">Back</a>
+    </div>
+}
+
+@code {
+    [Parameter] public int id { get; set; }
+
+    User? user;
+
+    protected override void OnInitialized()
+    {
+        user = Db.Users.Find(id);
+    }
+}

@@ -1,0 +1,62 @@
+﻿@page "/users/create"
+@using CandidateTest.Web.Data
+@using CandidateTest.Web.Models
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.AspNetCore.Components
+@inject AppDbContext Db
+@inject NavigationManager Nav
+
+<h2 class="mb-3">Create User</h2>
+
+<EditForm Model="user" FormName="CreateUser" Method="post" OnValidSubmit="Save">
+    <AntiforgeryToken />
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="card shadow-sm p-4">
+
+        <div class="mb-3">
+            <label class="form-label">First Name</label>
+            <InputText class="form-control" @bind-Value="user.FirstName" />
+            <ValidationMessage For="@(() => user.FirstName)" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Last Name</label>
+            <InputText class="form-control" @bind-Value="user.LastName" />
+            <ValidationMessage For="@(() => user.LastName)" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Email</label>
+            <InputText class="form-control" @bind-Value="user.Email" />
+            <ValidationMessage For="@(() => user.Email)" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Date of Birth</label>
+            <InputDate class="form-control" @bind-Value="user.DateOfBirth" />
+        </div>
+
+        <div class="mt-3 d-flex justify-content-end gap-2">
+            <a class="btn btn-secondary" href="/users">Cancel</a>
+            <button type="submit" class="btn btn-success">Save</button>
+        </div>
+
+    </div>
+</EditForm>
+
+@code {
+    [SupplyParameterFromForm]
+    private User user { get; set; } = new();
+
+    private void Save()
+    {
+        user.CreatedAt = DateTimeOffset.UtcNow;
+
+        Db.Users.Add(user);
+        Db.SaveChanges();
+
+        Nav.NavigateTo("/users");
+    }
+}

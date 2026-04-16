@@ -1,0 +1,74 @@
+﻿@page "/users/delete/{id:int}"
+@using CandidateTest.Web.Data
+@using CandidateTest.Web.Models
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Forms
+@inject AppDbContext Db
+@inject NavigationManager Nav
+
+<h2 class="mb-3">Delete User</h2>
+
+@if (user == null)
+{
+    <div class="alert alert-warning">User not found.</div>
+    <a class="btn btn-secondary" href="/users">Back</a>
+}
+else
+{
+    <div class="card shadow-sm p-4">
+        <p><strong>Are you sure you want to delete this user?</strong></p>
+
+        <dl class="row">
+            <dt class="col-sm-3">First Name</dt>
+            <dd class="col-sm-9">@user.FirstName</dd>
+
+            <dt class="col-sm-3">Last Name</dt>
+            <dd class="col-sm-9">@user.LastName</dd>
+
+            <dt class="col-sm-3">Email</dt>
+            <dd class="col-sm-9">@user.Email</dd>
+
+            <dt class="col-sm-3">Date of Birth</dt>
+            <dd class="col-sm-9">@user.DateOfBirth?.ToString("yyyy-MM-dd")</dd>
+        </dl>
+
+        <EditForm Model="deleteModel" FormName="DeleteUser" Method="post" OnValidSubmit="DeleteUser">
+            <AntiforgeryToken />
+            <button type="submit" class="btn btn-danger me-2">Yes, Delete</button>
+            <a class="btn btn-secondary" href="/users">Cancel</a>
+        </EditForm>
+    </div>
+}
+
+@code {
+    [Parameter] public int id { get; set; }
+
+    private User? user;
+
+    [SupplyParameterFromForm]
+    private DeleteUserModel deleteModel { get; set; } = new();
+
+    protected override void OnInitialized()
+    {
+        user = Db.Users.Find(id);
+        deleteModel.Id = id;
+    }
+
+    private void DeleteUser()
+    {
+        var existing = Db.Users.Find(id);
+
+        if (existing != null)
+        {
+            Db.Users.Remove(existing);
+            Db.SaveChanges();
+        }
+
+        Nav.NavigateTo("/users");
+    }
+
+    private class DeleteUserModel
+    {
+        public int Id { get; set; }
+    }
+}

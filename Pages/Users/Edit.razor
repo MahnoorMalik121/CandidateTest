@@ -1,0 +1,87 @@
+﻿@page "/users/edit/{id:int}"
+@using CandidateTest.Web.Data
+@using CandidateTest.Web.Models
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.AspNetCore.Components
+@inject AppDbContext Db
+@inject NavigationManager Nav
+
+<h2 class="mb-3">Edit User</h2>
+
+@if (user == null)
+{
+    <div class="alert alert-warning">User not found.</div>
+}
+else
+{
+    <EditForm Model="user" FormName="EditUser" Method="post" OnValidSubmit="Update">
+        <AntiforgeryToken />
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="card shadow-sm p-4">
+
+            <div class="mb-3">
+                <label class="form-label">First Name</label>
+                <InputText class="form-control" @bind-Value="user.FirstName" />
+                <ValidationMessage For="@(() => user.FirstName)" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Last Name</label>
+                <InputText class="form-control" @bind-Value="user.LastName" />
+                <ValidationMessage For="@(() => user.LastName)" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Email</label>
+                <InputText class="form-control" @bind-Value="user.Email" />
+                <ValidationMessage For="@(() => user.Email)" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Date of Birth</label>
+                <InputDate class="form-control" @bind-Value="user.DateOfBirth" />
+            </div>
+
+            <div class="mt-3 d-flex justify-content-end gap-2">
+                <a class="btn btn-secondary" href="/users">Cancel</a>
+                <button type="submit" class="btn btn-primary">Update</button>
+            </div>
+
+        </div>
+    </EditForm>
+}
+
+@code {
+    [Parameter] public int id { get; set; }
+
+    [SupplyParameterFromForm]
+    private User user { get; set; } = new();
+
+    protected override void OnInitialized()
+    {
+        var existing = Db.Users.Find(id);
+
+        if (existing != null)
+        {
+            user = existing;
+        }
+    }
+
+    private void Update()
+    {
+        var existing = Db.Users.Find(id);
+
+        if (existing == null)
+            return;
+
+        existing.FirstName = user.FirstName;
+        existing.LastName = user.LastName;
+        existing.Email = user.Email;
+        existing.DateOfBirth = user.DateOfBirth;
+
+        Db.SaveChanges();
+        Nav.NavigateTo("/users");
+    }
+}
